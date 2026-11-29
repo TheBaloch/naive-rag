@@ -1,0 +1,22 @@
+Horizon Textiles Ltd. Employee Handbook - IT and Information Security Policy
+
+Company Devices
+Laptops and mobile phones issued by the company remain company property. Employees must not install unlicensed software. Software requests are raised through the IT helpdesk portal and are approved by the IT manager.
+
+Passwords
+Passwords must be at least 12 characters long and include upper case letters, lower case letters, numbers and a symbol. Passwords expire every 90 days and the last 5 passwords cannot be reused. Multi-factor authentication is mandatory for email, the HR portal and the ERP system.
+
+Email and Internet Use
+Company email must be used for business purposes. Employees must not forward confidential company documents to personal email accounts. Social media, streaming and gaming websites are blocked on the office network during working hours.
+
+Reporting Security Incidents
+Lost or stolen devices, suspicious emails and suspected data leaks must be reported to the IT helpdesk within 1 hour of discovery by calling extension 4455 or emailing security@horizontextiles.example. Employees must not try to investigate a suspected breach on their own.
+
+Data Classification
+Company information is classified as Public, Internal, Confidential or Restricted. Confidential and Restricted information, such as salary data, customer pricing and product designs, must only be stored on the company file server or the approved cloud drive and must never be copied to USB drives.
+
+Backups
+The IT department backs up the file server every night at 11:00 PM. Files saved only on a laptop's local drive are not backed up, so employees must save work files to the file server or approved cloud drive.
+
+IT Helpdesk
+The IT helpdesk is available from 8:00 AM to 8:00 PM Monday to Saturday. Priority 1 issues, which stop a whole department from working, are responded to within 30 minutes. Other issues are responded to within 4 working hours.
