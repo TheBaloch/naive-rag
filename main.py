@@ -2,7 +2,7 @@ import argparse
 
 from src.pipeline import NaiveRAG
 
-DEMO_QUESTIONS = [
+SAMPLE_QUESTIONS = [
     "How many days of annual leave can be carried forward to next year?",
     "What is the hotel limit per night for staff travelling within Pakistan?",
     "Within how much time must a lost laptop be reported?",
@@ -11,70 +11,43 @@ DEMO_QUESTIONS = [
 ]
 
 
-def line(char="=", width=80):
-    print(char * width)
-
-
-def show_result(result, show_prompt=False):
-    line()
-    print(f"QUESTION: {result['question']}")
-    line("-")
-    print("RETRIEVED CHUNKS (cosine similarity):")
-    for rank, chunk in enumerate(result["retrieved"], start=1):
-        print(f"  {rank}. [{chunk['score']:.3f}] {chunk['id']}")
-        print(f"     {chunk['text'][:160]}...")
+def ask(rag, question, show_prompt=False):
+    chunks, prompt, answer = rag.answer(question)
+    print("\nQ:", question)
+    print("retrieved:")
+    for c in chunks:
+        print(f"  {c['score']:.3f}  {c['id']}")
     if show_prompt:
-        line("-")
-        print("AUGMENTED PROMPT SENT TO THE LLM:")
-        print(result["prompt"])
-    line("-")
-    print("ANSWER:")
-    print(result["answer"])
-    print("SOURCES: " + ", ".join(sorted({c["source"] for c in result["used"]})))
+        print("\nprompt:\n" + prompt)
+    print("A:", answer)
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Naive RAG over the Horizon Textiles employee handbook")
-    parser.add_argument("--build", action="store_true", help="process documents and rebuild the vector index")
-    parser.add_argument("--ask", type=str, help="ask a single question")
-    parser.add_argument("--demo", action="store_true", help="run the full pipeline on sample questions")
-    parser.add_argument("--chat", action="store_true", help="interactive question loop")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--build", action="store_true")
+    parser.add_argument("--demo", action="store_true")
+    parser.add_argument("--ask")
     parser.add_argument("--top-k", type=int, default=3)
     parser.add_argument("--show-prompt", action="store_true")
-    parser.add_argument("--data", type=str, default="data")
     args = parser.parse_args()
 
-    rag = NaiveRAG(data_dir=args.data, top_k=args.top_k)
-
+    rag = NaiveRAG(top_k=args.top_k)
     if args.build or args.demo:
-        line()
-        print("STAGE 1-3: LOAD, CHUNK, EMBED AND INDEX")
-        line()
         rag.build_index()
     else:
         rag.load_index()
 
     if args.demo:
-        print()
-        line()
-        print("STAGE 4-5: RETRIEVE AND GENERATE")
-        for i, question in enumerate(DEMO_QUESTIONS):
-            show_result(rag.answer(question), show_prompt=args.show_prompt or i == 0)
-        print(f"\nGenerator backend: {rag.generator.backend}")
-
-    if args.ask:
-        show_result(rag.answer(args.ask), show_prompt=args.show_prompt)
-
-    if args.chat:
-        print("Type a question, or 'exit' to quit.")
+        for i, q in enumerate(SAMPLE_QUESTIONS):
+            ask(rag, q, show_prompt=args.show_prompt or i == 0)
+    elif args.ask:
+        ask(rag, args.ask, args.show_prompt)
+    elif not args.build:
         while True:
-            question = input("\nYou: ").strip()
-            if question.lower() in {"exit", "quit", ""}:
+            q = input("\nquestion (blank to quit): ").strip()
+            if not q:
                 break
-            show_result(rag.answer(question), show_prompt=args.show_prompt)
-
-    if not (args.build or args.demo or args.ask or args.chat):
-        parser.print_help()
+            ask(rag, q, args.show_prompt)
 
 
 if __name__ == "__main__":
